@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Detetives do Texto</title>
+
+  <style>
+    :root {
+      --azul: #3b82f6;
+      --azul-escuro: #1e3a8a;
+      --roxo: #7c3aed;
+      --amarelo: #facc15;
+      --verde: #22c55e;
+      --vermelho: #ef4444;
+      --branco: #ffffff;
+      --texto: #172554;
+      --fundo: #eff6ff;
+      --cinza: #64748b;
+      --sombra: 0 12px 30px rgba(30, 58, 138, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      color: var(--texto);
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, #fde68a 0, transparent 28%),
+        radial-gradient(circle at bottom right, #c4b5fd 0, transparent 30%),
+        linear-gradient(135deg, #dbeafe, #f0fdf4);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(950px, 100%);
+      margin: 0 auto;
+    }
+
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icone-marca {
+      display: grid;
+      width: 60px;
+      height: 60px;
+      place-items: center;
+      border: 3px solid var(--branco);
+      border-radius: 18px;
+      background: var(--amarelo);
+      box-shadow: var(--sombra);
+      font-size: 32px;
+      transform: rotate(-4deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 2.7rem);
+    }
+
+    .subtitulo {
+      margin: 5px 0 0;
+      color: #475569;
+    }
+
+    .placar {
+      min-width: 150px;
+      padding: 14px 18px;
+      border: 2px solid #bfdbfe;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--sombra);
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .placar span {
+      display: block;
+      color: var(--roxo);
+      font-size: 1.7rem;
+    }
+
+    .painel {
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: var(--sombra);
+    }
+
+    .conteudo {
+      padding: clamp(22px, 5vw, 45px);
+    }
+
+    .tela {
+      display: none;
+    }
+
+    .tela.ativa {
+      display: block;
+      animation: aparecer 0.35s ease;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .centralizado {
+      text-align: center;
+    }
+
+    .ilustracao {
+      margin-bottom: 10px;
+      font-size: 78px;
+    }
+
+    h2 {
+      margin: 10px 0;
+      color: var(--azul-escuro);
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+    }
+
+    .descricao {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      color: #475569;
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    .campo-nome {
+      display: flex;
+      max-width: 520px;
+      margin: 24px auto;
+      gap: 10px;
+    }
+
+    .campo-nome input {
+      flex: 1;
+      min-width: 0;
+      padding: 15px;
+      border: 2px solid #bfdbfe;
+      border-radius: 14px;
+      outline: none;
+    }
+
+    .campo-nome input:focus {
+      border-color: var(--azul);
+      box-shadow: 0 0 0 4px #dbeafe;
+    }
+
+    .botao {
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 14px;
+      color: var(--branco);
+      background: linear-gradient(135deg, var(--azul), var(--roxo));
+      box-shadow: 0 7px 0 #4338ca;
+      font-weight: bold;
+      transition: 0.15s;
+    }
+
+    .botao:hover {
+      transform: translateY(-2px);
+    }
+
+    .botao:active {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #4338ca;
+    }
+
+    .mensagem-erro {
+      min-height: 24px;
+      color: var(--vermelho);
+      font-weight: bold;
+    }
+
+    .barra-info {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .progresso {
+      overflow: hidden;
+      height: 14px;
+      border-radius: 20px;
+      background: #e2e8f0;
+    }
+
+    .progresso-preenchido {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--verde), var(--amarelo));
+      transition: width 0.4s;
+    }
+
+    .numero-questao {
+      color: var(--cinza);
+      font-weight: bold;
+    }
+
+    .categoria {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      color: var(--azul-escuro);
+      background: #dbeafe;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .texto-base {
+      position: relative;
+      margin-bottom: 22px;
+      padding: 22px;
+      border: 2px solid #fde68a;
+      border-radius: 17px;
+      background: #fffbeb;
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    .texto-base::before {
+      content: "📖";
+      position: absolute;
+      top: -17px;
+      left: 18px;
+      padding: 3px 8px;
+      border-radius: 50%;
+      background: var(--amarelo);
+    }
+
+    .pergunta {
+      margin: 16px 0;
+      font-size: 1.25rem;
+      line-height: 1.4;
+    }
+
+    .opcoes {
+      display: grid;
+      gap: 12px;
+    }
+
+    .opcao {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      color: var(--texto);
+      background: var(--branco);
+      text-align: left;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .opcao:hover:not(:disabled) {
+      border-color: var(--azul);
+      background: #eff6ff;
+      transform: translateX(5px);
+    }
+
+    .opcao:disabled {
+      cursor: default;
+    }
+
+    .opcao.correta {
+      border-color: #16a34a;
+      color: #14532d;
+      background: #dcfce7;
+    }
+
+    .opcao.errada {
+      border-color: #dc2626;
+      color: #7f1d1d;
+      background: #fee2e2;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      padding: 17px;
+      border-radius: 15px;
+      line-height: 1.5;
+    }
+
+    .feedback.visivel {
+      display: block;
+    }
+
+    .feedback.acerto {
+      border: 2px solid #86efac;
+      background: #f0fdf4;
+    }
+
+    .feedback.erro {
+      border: 2px solid #fca5a5;
+      background: #fef2f2;
+    }
+
+    .area-proxima {
+      display: none;
+      margin-top: 18px;
+      text-align: right;
+    }
+
+    .area-proxima.visivel {
+      display: block;
+    }
+
+    .resultado-card {
+      margin: 25px auto;
+      padding: 24px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #dbeafe, #ede9fe);
+    }
+
+    .nota-final {
+      margin: 10px;
+      color: var(--roxo);
+      font-size: clamp(2.8rem, 10vw, 5rem);
+      font-weight: 900;
+    }
+
+    .resumo {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .resumo div {
+      padding: 15px;
+      border-radius: 14px;
+      background: var(--branco);
+    }
+
+    .resumo strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--azul);
+      font-size: 1.5rem;
+    }
+
+    .rodape {
+      margin-top: 18px;
+      color: #64748b;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 12px;
+      }
+
+      .topo {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .placar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .placar span {
+        display: inline;
+      }
+
+      .campo-nome {
+        flex-direction: column;
+      }
+
+      .resumo {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header class="topo">
+      <div class="marca">
+        <div class="icone-marca">🔎</div>
+
+        <div>
+          <h1>Detetives do Texto</h1>
+          <p class="subtitulo">Leia, investigue e descubra as respostas!</p>
+        </div>
+      </div>
+
+      <div class="placar">
+        Pontuação
+        <span id="pontosTopo">0</span>
+      </div>
+    </header>
+
+    <section class="painel">
+      <div class="conteudo">
+        <div id="telaInicial" class="tela ativa centralizado">
+          <div class="ilustracao">📚🕵️</div>
+
+          <h2>Missão de leitura</h2>
+
+          <p class="descricao">
+            Você receberá textos curtos e deverá encontrar informações
+            explícitas, reconhecer o assunto principal e descobrir o
+            significado de palavras pelo contexto.
+          </p>
+
+          <div class="campo-nome">
+            <input
+              id="nomeJogador"
+              type="text"
+              maxlength="30"
+              placeholder="Digite seu nome"
+              aria-label="Nome do jogador"
+            >
+
+            <button class="botao" onclick="iniciarJogo()">
+              Começar missão
+            </button>
+          </div>
+
+          <div id="erroNome" class="mensagem-erro"></div>
+        </div>
+
+        <div id="telaJogo" class="tela">
+          <div class="barra-info">
+            <div
+              class="progresso"
+              role="progressbar"
+              aria-label="Progresso da atividade"
+            >
+              <div
+                id="barraProgresso"
+                class="progresso-preenchido"
+              ></div>
+            </div>
+
+            <div id="numeroQuestao" class="numero-questao"></div>
+          </div>
+
+          <span id="categoria" class="categoria"></span>
+
+          <div id="textoBase" class="texto-base"></div>
+
+          <h2 id="pergunta" class="pergunta"></h2>
+
+          <div id="opcoes" class="opcoes"></div>
+
+          <div id="feedback" class="feedback" aria-live="polite"></div>
+
+          <div id="areaProxima" class="area-proxima">
+            <button class="botao" onclick="proximaQuestao()">
+              Próxima questão
+            </button>
+          </div>
+        </div>
+
+        <div id="telaFinal" class="tela centralizado">
+          <div class="ilustracao">🏆</div>
+
+          <h2 id="tituloFinal">Missão concluída!</h2>
+
+          <div class="resultado-card">
+            <p>Sua pontuação foi:</p>
+            <div id="notaFinal" class="nota-final">0</div>
+            <p id="mensagemFinal"></p>
+
+            <div class="resumo">
+              <div>
+                <strong id="acertosFinal">0</strong>
+                Acertos
+              </div>
+
+              <div>
+                <strong id="errosFinal">0</strong>
+                Erros
+              </div>
+
+              <div>
+                <strong id="percentualFinal">0%</strong>
+                Aproveitamento
+              </div>
+            </div>
+          </div>
+
+          <button class="botao" onclick="reiniciarJogo()">
+            Jogar novamente
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p class="rodape">
+      Jogo didático para alunos do 7º ano - Língua Portuguesa
+    </p>
+  </main>
+
+  <script>
+    const questoes = [
+      {
+        categoria: "Informação explícita",
+        texto:
+          "Na terça-feira, Júlia acordou cedo e foi de bicicleta até a biblioteca do bairro. Ela precisava devolver dois livros e escolher uma obra para o trabalho de Ciências.",
+        pergunta: "Como Júlia foi até a biblioteca?",
+        opcoes: [
+          "De ônibus",
+          "De bicicleta",
+          "A pé",
+          "De carro"
+        ],
+        correta: 1,
+        explicacao:
+          "O texto afirma diretamente que Júlia foi de bicicleta até a biblioteca."
+      },
+      {
+        categoria: "Assunto principal",
+        texto:
+          "As abelhas visitam as flores em busca de néctar. Durante esse processo, transportam o pólen de uma flor para outra, ajudando na reprodução das plantas. Por isso, elas são muito importantes para o equilíbrio da natureza.",
+        pergunta: "Qual é o assunto principal do texto?",
+        opcoes: [
+          "A produção industrial de mel",
+          "As diferentes cores das flores",
+          "A importância das abelhas para a natureza",
+          "Os animais que vivem nas florestas"
+        ],
+        correta: 2,
+        explicacao:
+          "Todas as informações destacam como as abelhas ajudam as plantas e a natureza."
+      },
+      {
+        categoria: "Palavra pelo contexto",
+        texto:
+          "Lucas ficou apreensivo antes de apresentar o trabalho. Suas mãos estavam frias, e ele revisava as anotações várias vezes. Depois que começou a falar, sentiu-se mais tranquilo.",
+        pergunta: "Nesse texto, a palavra “apreensivo” significa:",
+        opcoes: [
+          "Preocupado ou ansioso",
+          "Muito animado",
+          "Cansado e sonolento",
+          "Irritado com os colegas"
+        ],
+        correta: 0,
+        explicacao:
+          "As mãos frias e a revisão repetida mostram que Lucas estava preocupado ou ansioso."
+      },
+      {
+        categoria: "Informação explícita",
+        texto:
+          "A feira cultural da escola acontecerá no sábado, das 9h às 15h. Cada turma apresentará um projeto. O 7º ano ficará responsável por uma exposição sobre alimentação saudável.",
+        pergunta: "Qual será o tema da exposição do 7º ano?",
+        opcoes: [
+          "Tecnologia e robótica",
+          "História da escola",
+          "Alimentação saudável",
+          "Esportes coletivos"
+        ],
+        correta: 2,
+        explicacao:
+          "O texto informa explicitamente que o 7º ano fará uma exposição sobre alimentação saudável."
+      },
+      {
+        categoria: "Assunto principal",
+        texto:
+          "Economizar água pode começar com atitudes simples. Fechar a torneira ao escovar os dentes, tomar banhos mais curtos e consertar vazamentos são ações que evitam desperdícios todos os dias.",
+        pergunta: "Qual é a ideia principal do texto?",
+        opcoes: [
+          "A água das chuvas causa vazamentos",
+          "Pequenas atitudes ajudam a economizar água",
+          "Escovar os dentes consome muita energia",
+          "Todos os banhos devem ser frios"
+        ],
+        correta: 1,
+        explicacao:
+          "O texto apresenta atitudes simples que contribuem para economizar água."
+      },
+      {
+        categoria: "Palavra pelo contexto",
+        texto:
+          "Depois da forte chuva, o caminho ficou intransitável. Havia muita lama, galhos caídos e grandes poças, por isso ninguém conseguiu passar por ali.",
+        pergunta: "A palavra “intransitável” quer dizer que o caminho estava:",
+        opcoes: [
+          "Muito movimentado",
+          "Bem iluminado",
+          "Impossível de atravessar",
+          "Próximo da cidade"
+        ],
+        correta: 2,
+        explicacao:
+          "A lama, os galhos e as poças impediram a passagem. Portanto, o caminho estava impossível de atravessar."
+      },
+      {
+        categoria: "Interpretação",
+        texto:
+          "Pedro percebeu que seu colega novo passava o recreio sozinho. No dia seguinte, convidou-o para jogar bola com o grupo. Aos poucos, o novo aluno começou a conversar e sorrir mais.",
+        pergunta: "O que a atitude de Pedro demonstra?",
+        opcoes: [
+          "Competitividade",
+          "Impaciência",
+          "Acolhimento e empatia",
+          "Medo de jogar bola"
+        ],
+        correta: 2,
+        explicacao:
+          "Pedro percebeu que o colega estava sozinho e tomou uma atitude para incluí-lo no grupo."
+      },
+      {
+        categoria: "Assunto principal",
+        texto:
+          "Dormir bem ajuda o cérebro a organizar as informações aprendidas durante o dia. Além disso, o sono adequado melhora a concentração, o humor e a disposição para realizar atividades.",
+        pergunta: "O texto fala principalmente sobre:",
+        opcoes: [
+          "A importância de dormir bem",
+          "As melhores atividades esportivas",
+          "As causas do mau humor",
+          "O funcionamento dos computadores"
+        ],
+        correta: 0,
+        explicacao:
+          "O texto reúne benefícios do sono adequado, portanto seu assunto principal é a importância de dormir bem."
+      },
+      {
+        categoria: "Palavra pelo contexto",
+        texto:
+          "Marina foi cautelosa ao atravessar a ponte de madeira. Caminhou devagar, observou onde pisava e segurou firmemente no corrimão.",
+        pergunta: "No contexto, “cautelosa” significa:",
+        opcoes: [
+          "Distraída",
+          "Cuidadosa",
+          "Apressada",
+          "Barulhenta"
+        ],
+        correta: 1,
+        explicacao:
+          "Marina caminhou devagar e observou onde pisava, ações que indicam cuidado."
+      },
+      {
+        categoria: "Informação explícita",
+        texto:
+          "O clube de leitura se reúne toda quinta-feira, depois da última aula, na sala 12. Neste mês, os participantes estão lendo um livro de mistério escrito por Ana Maria Machado.",
+        pergunta: "Onde acontecem as reuniões do clube de leitura?",
+        opcoes: [
+          "Na biblioteca municipal",
+          "No pátio da escola",
+          "Na sala 12",
+          "Na quadra esportiva"
+        ],
+        correta: 2,
+        explicacao:
+          "O local aparece diretamente no texto: as reuniões acontecem na sala 12."
+      }
+    ];
+
+    let questaoAtual = 0;
+    let pontos = 0;
+    let acertos = 0;
+    let respostaSelecionada = false;
+    let nome = "";
+
+    const telaInicial = document.getElementById("telaInicial");
+    const telaJogo = document.getElementById("telaJogo");
+    const telaFinal = document.getElementById("telaFinal");
+
+    function trocarTela(tela) {
+      document.querySelectorAll(".tela").forEach(function(elemento) {
+        elemento.classList.remove("ativa");
+      });
+
+      tela.classList.add("ativa");
+    }
+
+    function iniciarJogo() {
+      const campoNome = document.getElementById("nomeJogador");
+      const erroNome = document.getElementById("erroNome");
+
+      nome = campoNome.value.trim();
+
+      if (nome.length < 2) {
+        erroNome.textContent = "Digite um nome com pelo menos 2 letras.";
+        campoNome.focus();
+        return;
+      }
+
+      erroNome.textContent = "";
+      questaoAtual = 0;
+      pontos = 0;
+      acertos = 0;
+
+      document.getElementById("pontosTopo").textContent = pontos;
+
+      trocarTela(telaJogo);
+      mostrarQuestao();
+    }
+
+    function mostrarQuestao() {
+      respostaSelecionada = false;
+
+      const questao = questoes[questaoAtual];
+      const percentual = (questaoAtual / questoes.length) * 100;
+
+      document.getElementById("barraProgresso").style.width =
+        percentual + "%";
+
+      document.getElementById("numeroQuestao").textContent =
+        (questaoAtual + 1) + " de " + questoes.length;
+
+      document.getElementById("categoria").textContent =
+        questao.categoria;
+
+      document.getElementById("textoBase").textContent =
+        questao.texto;
+
+      document.getElementById("pergunta").textContent =
+        questao.pergunta;
+
+      const opcoes = document.getElementById("opcoes");
+      opcoes.innerHTML = "";
+
+      questao.opcoes.forEach(function(opcao, indice) {
+        const botao = document.createElement("button");
+
+        botao.className = "opcao";
+        botao.textContent =
+          String.fromCharCode(65 + indice) + ") " + opcao;
+
+        botao.onclick = function() {
+          verificarResposta(indice, botao);
+        };
+
+        opcoes.appendChild(botao);
+      });
+
+      const feedback = document.getElementById("feedback");
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+
+      document
+        .getElementById("areaProxima")
+        .classList.remove("visivel");
+    }
+
+    function verificarResposta(indice, botaoSelecionado) {
+      if (respostaSelecionada) {
+        return;
+      }
+
+      respostaSelecionada = true;
+
+      const questao = questoes[questaoAtual];
+      const botoes = document.querySelectorAll(".opcao");
+      const feedback = document.getElementById("feedback");
+
+      botoes.forEach(function(botao, indiceBotao) {
+        botao.disabled = true;
+
+        if (indiceBotao === questao.correta) {
+          botao.classList.add("correta");
+        }
+      });
+
+      if (indice === questao.correta) {
+        pontos += 100;
+        acertos++;
+
+        botaoSelecionado.classList.add("correta");
+        feedback.className = "feedback acerto visivel";
+        feedback.innerHTML =
+          "<strong>✅ Resposta correta!</strong><br>" +
+          questao.explicacao;
+      } else {
+        botaoSelecionado.classList.add("errada");
+        feedback.className = "feedback erro visivel";
+        feedback.innerHTML =
+          "<strong>❌ Ainda não foi dessa vez.</strong><br>" +
+          questao.explicacao;
+      }
+
+      document.getElementById("pontosTopo").textContent = pontos;
+
+      document
+        .getElementById("areaProxima")
+        .classList.add("visivel");
+
+      document.getElementById("barraProgresso").style.width =
+        ((questaoAtual + 1) / questoes.length) * 100 + "%";
+    }
+
+    function proximaQuestao() {
+      questaoAtual++;
+
+      if (questaoAtual < questoes.length) {
+        mostrarQuestao();
+      } else {
+        finalizarJogo();
+      }
+    }
+
+    function finalizarJogo() {
+      const erros = questoes.length - acertos;
+      const percentual = Math.round(
+        (acertos / questoes.length) * 100
+      );
+
+      document.getElementById("tituloFinal").textContent =
+        "Missão concluída, " + nome + "!";
+
+      document.getElementById("notaFinal").textContent =
+        pontos + " pontos";
+
+      document.getElementById("acertosFinal").textContent =
+        acertos;
+
+      document.getElementById("errosFinal").textContent =
+        erros;
+
+      document.getElementById("percentualFinal").textContent =
+        percentual + "%";
+
+      let mensagem;
+
+      if (percentual === 100) {
+        mensagem =
+          "Excelente! Você é um mestre da interpretação de textos.";
+      } else if (percentual >= 70) {
+        mensagem =
+          "Muito bem! Você encontrou a maioria das pistas do texto.";
+      } else if (percentual >= 50) {
+        mensagem =
+          "Bom trabalho! Continue praticando para melhorar ainda mais.";
+      } else {
+        mensagem =
+          "Cada leitura é um novo treino. Releia com calma e tente novamente.";
+      }
+
+      document.getElementById("mensagemFinal").textContent =
+        mensagem;
+
+      trocarTela(telaFinal);
+    }
+
+    function reiniciarJogo() {
+      questaoAtual = 0;
+      pontos = 0;
+      acertos = 0;
+      respostaSelecionada = false;
+
+      document.getElementById("pontosTopo").textContent = "0";
+      document.getElementById("nomeJogador").value = nome;
+
+      trocarTela(telaInicial);
+    }
+
+    document
+      .getElementById("nomeJogador")
+      .addEventListener("keydown", function(evento) {
+        if (evento.key === "Enter") {
+          iniciarJogo();
+        }
+      });
+  </script>
+</body>
+</html>
