@@ -464,7 +464,7 @@ HTML
             if (hasHook) score += 25;
 
             // Critério 3: Uso do elemento sorteado (verifica palavra-chave principal)
-            const keyword = currentElement.split(' ').pop(); // pega substantivo principal (ex: relógio, carta, chave)
+            const keyword = currentElement.split(' ').pop();
             const hasElement = keyword && fullText.includes(keyword);
             updateCheck('chk-element', hasElement, `Incluiu o elemento sorteado ("${keyword}") na história`);
             if (hasElement) score += 25;
