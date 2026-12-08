@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engenheiros do Texto • Coesão, Coerência e Concordância (7º Ano)</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-panel: #1e293b;
+            --bg-card: #273549;
+            --accent-primary: #38bdf8;
+            --accent-amber: #f59e0b;
+            --accent-green: #10b981;
+            --accent-coral: #f43f5e;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #172554 0%, var(--bg-main) 65%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            max-width: 850px;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #f8fafc, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            line-height: 1.5;
+        }
+
+        .hud {
+            width: 100%;
+            max-width: 850px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .hud-value {
+            color: var(--accent-amber);
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .progress-wrapper {
+            flex: 1;
+            min-width: 180px;
+            background: #0f172a;
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-green));
+            transition: width 0.4s ease;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mission-title {
+            font-size: 1.25rem;
+            color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        .topic-tag {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .text-box {
+            background: var(--bg-card);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 10px;
+            padding: 22px;
+            font-size: 1.12rem;
+            line-height: 2;
+            color: var(--text-light);
+            margin-bottom: 22px;
+        }
+
+        select.blank-select {
+            appearance: none;
+            background-color: #0f172a;
+            color: var(--accent-amber);
+            border: 2px solid var(--accent-amber);
+            border-radius: 8px;
+            padding: 4px 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 0 4px;
+            transition: all 0.2s ease;
+        }
+
+        select.blank-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+        }
+
+        select.blank-select.correct {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        select.blank-select.wrong {
+            border-color: var(--accent-coral);
+            color: var(--accent-coral);
+            background-color: rgba(244, 63, 94, 0.1);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), #0284c7);
+            color: #0f172a;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .feedback-box {
+            margin-top: 22px;
+            border-radius: 12px;
+            padding: 18px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--accent-green);
+        }
+
+        .feedback-box.partial {
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid var(--accent-coral);
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+        }
+
+        .feedback-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.94rem;
+            line-height: 1.5;
+        }
+
+        .feedback-list li {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        .summary-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .summary-screen.show {
+            display: block;
+        }
+
+        .trophy {
+            font-size: 4rem;
+            margin-bottom: 12px;
+        }
+
+        .final-score {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--accent-amber);
+            margin: 10px 0;
+        }
+
+        .review-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 20px 0;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        .review-card h3 {
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+
+        .review-card ul {
+            padding-left: 20px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="badge">LÍNGUA PORTUGUESA • 7º ANO</span>
+        <h1>🧩 Engenheiros do Texto</h1>
+        <p class="subtitle">Missão de Revisão: complete as lacunas para manter a coesão, a coerência e a concordância na norma padrão.</p>
+    </header>
+
+    <div class="hud">
+        <div class="hud-item">Fase: <span class="hud-value" id="hud-level">1 / 5</span></div>
+        <div class="progress-wrapper">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="hud-item">Pontos: <span class="hud-value" id="hud-score">0</span></div>
+    </div>
+
+    <main class="game-container">
+        <!-- Tela de Jogo -->
+        <div id="play-area">
+            <div class="mission-header">
+                <div class="mission-title" id="mission-title">Carregando...</div>
+                <div class="topic-tag" id="topic-tag">Tema</div>
+            </div>
+
+            <div class="text-box" id="text-container"></div>
+
+            <div class="actions">
+                <button class="btn" id="btn-check" onclick="checkAnswers()">✅ Verificar Texto</button>
+                <button class="btn btn-secondary" id="btn-next" onclick="nextLevel()" style="display: none;">Próxima Missão ➡️</button>
+            </div>
+
+            <div class="feedback-box" id="feedback-box">
+                <div class="feedback-title" id="feedback-title"></div>
+                <ul class="feedback-list" id="feedback-list"></ul>
+            </div>
+        </div>
+
+        <!-- Tela Final -->
+        <div class="summary-screen" id="summary-screen">
+            <div class="trophy">🏆</div>
+            <h2>Revisão Concluída!</h2>
+            <p class="subtitle">Você completou todas as missões de coesão, coerência e concordância.</p>
+            <div class="final-score" id="final-score">0 / 1000 pts</div>
+            <p id="final-rank" style="font-weight: 600; color: var(--accent-green);"></p>
+
+            <div class="review-card">
+                <h3>📌 Resumo Rápido para sua Prova:</h3>
+                <ul>
+                    <li><strong>Coesão Sequencial:</strong> Conectivos (<em>portanto, entretanto, visto que, além disso</em>) ligam ideias com sentido lógico (causa, oposição, conclusão).</li>
+                    <li><strong>Coesão Referencial:</strong> Pronomes (<em>ele, os, cujos, essa</em>) retomam palavras já citadas sem repetição cansativa.</li>
+                    <li><strong>Concordância Verbal:</strong> O verbo concorda em número e pessoa com o núcleo do sujeito (ex.: <em>As pesquisas apontam...</em>).</li>
+                    <li><strong>Concordância Nominal:</strong> Adjetivos, artigos e numerais concordam em gênero e número com o substantivo (ex.: <em>Dados necessários</em>).</li>
+                </ul>
+            </div>
+
+            <button class="btn" onclick="restartGame()">🔄 Jogar Novamente</button>
+        </div>
+    </main>
+
+    <script>
+        const levels = [
+            {
+                title: "Missão 1: O Mistério da Biblioteca Digital",
+                topic: "Coesão Sequencial (Conectivos)",
+                segments: [
+                    "Os estudantes do 7º ano organizaram uma campanha para digitalizar livros raros da escola. ",
+                    {
+                        options: ["No entanto,", "Portanto,", "Porque,"],
+                        answer: "No entanto,",
+                        explanation: "<strong>'No entanto,'</strong> indica oposição/contraste entre a vontade de digitalizar e a falta de equipamentos."
+                    },
+                    " o laboratório não possuía scanners adequados no início do projeto. ",
+                    {
+                        options: ["Por isso,", "Embora,", "Caso,"],
+                        answer: "Por isso,",
+                        explanation: "<strong>'Por isso,'</strong> expressa a consequência lógica do problema apresentado na frase anterior."
+                    },
+                    " a turma decidiu pedir apoio à comunidade local para arrecadar os equipamentos necessários."
+                ]
+            },
+            {
+                title: "Missão 2: Descoberta no Parque Ecológico",
+                topic: "Concordância Verbal",
+                segments: [
+                    "Durante a trilha educativa, os biólogos explicaram que ",
+                    {
+                        options: ["existem", "existe", "existia"],
+                        answer: "existem",
+                        explanation: "<strong>'Existem'</strong> concorda no plural com o sujeito posposto <em>'mais de duzentas espécies'</em>."
+                    },
+                    " mais de duzentas espécies de aves nativas naquela reserva. Infelizmente, a poluição e o desmatamento ainda ",
+                    {
+                        options: ["ameaçam", "ameaça", "ameaçava"],
+                        answer: "ameaçam",
+                        explanation: "<strong>'Ameaçam'</strong> vai para o plural porque concorda com o sujeito composto <em>'a poluição e o desmatamento'</em>."
+                    },
+                    " o equilíbrio desse ecossistema."
+                ]
+            },
+            {
+                title: "Missão 3: O Jornal Escolar",
+                topic: "Coesão Referencial (Retomada de Termos)",
+                segments: [
+                    "A redação do jornal divulgou o regulamento do concurso de crônicas. O documento estabelece que ",
+                    {
+                        options: ["os", "lhe", "as"],
+                        answer: "os",
+                        explanation: "<strong>'Os'</strong> é o pronome oblíquo direto que retoma <em>'os textos inscritos'</em> (masculino plural) sem repeti-lo."
+                    },
+                    " textos inscritos devem ser originais e enviá-",
+                    {
+                        options: ["los", "lhes", "nos"],
+                        answer: "los",
+                        explanation: "Após verbo terminado em <strong>-r</strong> (enviar), o pronome <em>os</em> assume a forma <strong>-los</strong> para retomar <em>'os textos'</em>."
+                    },
+                    " fora do prazo acarretará a desclassificação imediata do candidato."
+                ]
+            },
+            {
+                title: "Missão 4: Relatório da Feira de Ciências",
+                topic: "Concordância Nominal",
+                segments: [
+                    "Para a apresentação final, ficaram ",
+                    {
+                        options: ["anexas", "anexo", "anexos"],
+                        answer: "anexas",
+                        explanation: "<strong>'Anexas'</strong> é adjetivo e concorda no feminino plural com o substantivo <em>'as planilhas'</em>."
+                    },
+                    " ao relatório as planilhas com os resultados dos experimentos. Os jurados consideraram ",
+                    {
+                        options: ["claras", "claro", "claros"],
+                        answer: "claras",
+                        explanation: "<strong>'Claras'</strong> concorda em gênero e número com <em>'as explicações'</em> (feminino plural)."
+                    },
+                    " todas as explicações apresentadas pelas equipes."
+                ]
+            },
+            {
+                title: "Missão 5: Desafio Final de Redação",
+                topic: "Coesão, Coerência e Norma Padrão",
+                segments: [
+                    "A leitura diária amplia o vocabulário e fortalece a argumentação dos jovens, ",
+                    {
+                        options: ["visto que", "contudo", "apesar de"],
+                        answer: "visto que",
+                        explanation: "<strong>'Visto que'</strong> introduz a causa/explicação que comprova a afirmação inicial com coerência."
+                    },
+                    " o contato frequente com diferentes gêneros textuais ",
+                    {
+                        options: ["estimula", "estimulam", "estimulavam"],
+                        answer: "estimula",
+                        explanation: "<strong>'Estimula'</strong> concorda no singular com o núcleo do sujeito <em>'o contato'</em>."
+                    },
+                    " o pensamento crítico na escola e na vida cidadã."
+                ]
+            }
+        ];
+
+        let currentLevelIndex = 0;
+        let score = 0;
+        let levelChecked = false;
+
+        function loadLevel() {
+            levelChecked = false;
+            const level = levels[currentLevelIndex];
+
+            document.getElementById("hud-level").innerText = `${currentLevelIndex + 1} / ${levels.length}`;
+            document.getElementById("progress-bar").style.width = `${(currentLevelIndex / levels.length) * 100}%`;
+            document.getElementById("mission-title").innerText = level.title;
+            document.getElementById("topic-tag").innerText = level.topic;
+
+            const container = document.getElementById("text-container");
+            container.innerHTML = "";
+
+            let blankCounter = 0;
+
+            level.segments.forEach(segment => {
+                if (typeof segment === "string") {
+                    const span = document.createElement("span");
+                    span.innerText = segment;
+                    container.appendChild(span);
+                } else {
+                    const select = document.createElement("select");
+                    select.className = "blank-select";
+                    select.id = `blank-${blankCounter}`;
+
+                    const defaultOption = document.createElement("option");
+                    defaultOption.value = "";
+                    defaultOption.innerText = " [ escolher... ] ";
+                    select.appendChild(defaultOption);
+
+                    // Embaralha levemente ou mantém ordem limpa
+                    segment.options.forEach(opt => {
+                        const optionEl = document.createElement("option");
+                        optionEl.value = opt;
+                        optionEl.innerText = opt;
+                        select.appendChild(optionEl);
+                    });
+
+                    container.appendChild(select);
+                    blankCounter++;
+                }
+            });
+
+            document.getElementById("btn-check").style.display = "inline-block";
+            document.getElementById("btn-next").style.display = "none";
+            document.getElementById("feedback-box").className = "feedback-box";
+        }
+
+        function checkAnswers() {
+            if (levelChecked) return;
+
+            const level = levels[currentLevelIndex];
+            const blanks = level.segments.filter(s => typeof s === "object");
+
+            // Verifica se todas foram preenchidas
+            for (let i = 0; i < blanks.length; i++) {
+                const val = document.getElementById(`blank-${i}`).value;
+                if (!val) {
+                    alert("Complete todas as lacunas do texto antes de verificar!");
+                    return;
+                }
+            }
+
+            levelChecked = true;
+            let allCorrect = true;
+            const feedbackList = document.getElementById("feedback-list");
+            feedbackList.innerHTML = "";
+
+            blanks.forEach((blank, idx) => {
+                const select = document.getElementById(`blank-${idx}`);
+                const userVal = select.value;
+                select.disabled = true;
+
+                const li = document.createElement("li");
+
+                if (userVal === blank.answer) {
+                    select.classList.add("correct");
+                    score += 100;
+                    li.innerHTML = `✅ <strong>Lacuna ${idx + 1} (${userVal}):</strong> Correto! ${blank.explanation}`;
+                } else {
+                    select.classList.add("wrong");
+                    allCorrect = false;
+                    li.innerHTML = `❌ <strong>Lacuna ${idx + 1}:</strong> Você escolheu <em>"${userVal}"</em>, mas o padrão formal exige <strong>"${blank.answer}"</strong>. ${blank.explanation}`;
+                }
+
+                feedbackList.appendChild(li);
+            });
+
+            document.getElementById("hud-score").innerText = score;
+
+            const feedbackBox = document.getElementById("feedback-box");
+            const feedbackTitle = document.getElementById("feedback-title");
+
+            if (allCorrect) {
+                feedbackBox.className = "feedback-box show success";
+                feedbackTitle.innerText = "🎯 Excelente! Texto 100% coeso, coerente e na norma padrão.";
+            } else {
+                feedbackBox.className = "feedback-box show partial";
+                feedbackTitle.innerText = "🔎 Atenção aos detalhes da norma padrão! Veja a análise abaixo:";
+            }
+
+            document.getElementById("btn-check").style.display = "none";
+            const btnNext = document.getElementById("btn-next");
+            btnNext.style.display = "inline-block";
+            btnNext.innerText = currentLevelIndex === levels.length - 1 ? "Ver Resultado Final 🏆" : "Próxima Missão ➡️";
+        }
+
+        function nextLevel() {
+            currentLevelIndex++;
+            if (currentLevelIndex < levels.length) {
+                loadLevel();
+            } else {
+                showSummary();
+            }
+        }
+
+        function showSummary() {
+            document.getElementById("progress-bar").style.width = "100%";
+            document.getElementById("play-area").style.display = "none";
+            const summary = document.getElementById("summary-screen");
+            summary.classList.add("show");
+
+            document.getElementById("final-score").innerText = `${score} / 1000 pts`;
+
+            let rank = "";
+            if (score === 1000) {
+                rank = "Patente: Mestre da Norma Padrão! Domínio total de coesão e concordância.";
+            } else if (score >= 700) {
+                rank = "Patente: Revisor Sênior! Ótimo domínio das regras textuais.";
+            } else {
+                rank = "Patente: Aprendiz de Redação! Revise o painel acima e tente bater o recorde.";
+            }
+            document.getElementById("final-rank").innerText = rank;
+        }
+
+        function restartGame() {
+            currentLevelIndex = 0;
+            score = 0;
+            document.getElementById("hud-score").innerText = "0";
+            document.getElementById("summary-screen").classList.remove("show");
+            document.getElementById("play-area").style.display = "block";
+            loadLevel();
+        }
+
+        // Inicializa o jogo
+        loadLevel();
+    </script>
+</body>
+</html>
