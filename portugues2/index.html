@@ -1,0 +1,545 @@
+HTML
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Pitch do Livro Invisível — Nível 1</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --accent-gold: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%);
+        }
+
+        header {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid var(--accent-purple);
+            color: #c4b5fd;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(90deg, #f8fafc, var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Tela de Sorteio */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 2px dashed rgba(245, 158, 11, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .card.revealed {
+            border-style: solid;
+            border-color: var(--accent-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.15);
+        }
+
+        .card-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .card-content {
+            font-size: 1.15rem;
+            font-weight: bold;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-gold), #d97706);
+            color: #0f172a;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--text-light);
+            border: 1px solid var(--accent-purple);
+        }
+
+        .actions-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        /* Oficina de Escrita */
+        .workshop {
+            display: none;
+            margin-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 25px;
+        }
+
+        .workshop.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-box {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-purple);
+        }
+
+        .step-box label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--accent-gold);
+        }
+
+        .step-box small {
+            display: block;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: var(--text-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        /* Medidor de Retenção */
+        .meter-container {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+
+        .meter-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 16px;
+            background: #334155;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--danger), var(--accent-gold), var(--success));
+            transition: width 0.4s ease;
+        }
+
+        .tips-list {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            list-style: none;
+        }
+
+        .tips-list li.ok {
+            color: var(--success);
+        }
+
+        /* Palco do Pitch (Timer) */
+        .stage-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 100;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stage-modal.active {
+            display: flex;
+        }
+
+        .stage-content {
+            background: var(--bg-card);
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid var(--accent-gold);
+            text-align: center;
+        }
+
+        .timer {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--accent-gold);
+            margin: 10px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pitch-teleprompter {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin: 20px 0;
+            text-align: left;
+            border-left: 4px solid var(--accent-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="badge">MÓDULO NÍVEL 1 • 7º ANO</span>
+        <h1>📖 O Pitch do Livro Invisível</h1>
+        <p class="subtitle">O livro ainda não tem capa nem páginas escritas. Sua missão: convencer a turma a querer lê-lo em 30 segundos usando apenas o poder das palavras!</p>
+    </header>
+
+    <div class="container">
+        <!-- Passo 1: Sorteio -->
+        <h2 style="font-size: 1.2rem; margin-bottom: 5px;">1️⃣ Sorteie os Elementos do seu Livro Invisível</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Clique no botão para revelar sua premissa, o público e o gatilho de persuasão obrigatório.</p>
+
+        <div class="cards-grid">
+            <div class="card" id="card1">
+                <div class="card-title">🕵️ Premissa Misteriosa</div>
+                <div class="card-content" id="premise-text">???</div>
+            </div>
+            <div class="card" id="card2">
+                <div class="card-title">🎯 Elemento Obrigatório</div>
+                <div class="card-content" id="element-text">???</div>
+            </div>
+            <div class="card" id="card3">
+                <div class="card-title">⚡ Gatilho Persuasivo</div>
+                <div class="card-content" id="trigger-text">???</div>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <button class="btn" onclick="drawCards()">🎲 Sortear Elementos do Livro</button>
+        </div>
+
+        <!-- Passo 2: Construção do Pitch -->
+        <div class="workshop" id="workshop">
+            <h2 style="font-size: 1.2rem; margin-bottom: 15px;">2️⃣ Construa seu Pitch em 3 Etapas</h2>
+
+            <div class="step-box">
+                <label for="book-title">Título Impactante do Livro Invisível</label>
+                <small>Dica: Títulos curtos com mistério ou contraste chamam mais atenção.</small>
+                <input type="text" id="book-title" placeholder="Ex: O Último Sinal da Meia-Noite" oninput="analyzePitch()">
+            </div>
+
+            <div class="step-box">
+                <label for="hook-input">Etapa A — O Gancho (Retenção de Atenção - 5 segundos)</label>
+                <small>Comece com uma pergunta intrigante ("E se...", "Você já imaginou...") ou uma afirmação chocante.</small>
+                <textarea id="hook-input" rows="2" placeholder="Ex: E se cada mensagem apagada do seu celular fosse parar nas mãos do seu pior inimigo?" oninput="analyzePitch()"></textarea>
+            </div>
+
+            <div class="step-box">
+                <label for="conflict-input">Etapa B — O Suspense e o Conflito (15 segundos)</label>
+                <small>Apresente o problema usando o <strong>Elemento Obrigatório</strong> sorteado, mas NÃO conte o final!</small>
+                <textarea id="conflict-input" rows="3" placeholder="Descreva o perigo ou mistério sem entregar a resposta..." oninput="analyzePitch()"></textarea>
+            </div>
+
+            <div class="step-box">
+                <label for="cta-input">Etapa C — A Chamada Persuasiva (10 segundos)</label>
+                <small>Use o <strong>Gatilho Persuasivo</strong> sorteado para deixar a plateia desesperada para ler.</small>
+                <textarea id="cta-input" rows="2" placeholder="Ex: Só quem abrir este livro vai descobrir quem está por trás da tela antes que o tempo acabe..." oninput="analyzePitch()"></textarea>
+            </div>
+
+            <!-- Termômetro de Atenção -->
+            <div class="meter-container">
+                <div class="meter-header">
+                    <span>🔥 Termômetro de Atenção da Plateia</span>
+                    <span id="score-label">0%</span>
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <ul class="tips-list" id="checklist">
+                    <li id="chk-title">⬜ Criou um título misterioso</li>
+                    <li id="chk-hook">⬜ Usou uma pergunta ou gancho forte no início</li>
+                    <li id="chk-element">⬜ Incluiu o elemento sorteado na história</li>
+                    <li id="chk-cliffhanger">⬜ Terminou com suspense (reticências ... ou pergunta)</li>
+                </ul>
+            </div>
+
+            <div class="actions-bar">
+                <button class="btn" onclick="openStage()">🎤 Ir para o Palco (Testar em 30s)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Apresentação no Palco -->
+    <div class="stage-modal" id="stage-modal">
+        <div class="stage-content">
+            <span class="badge">AO VIVO NO PALCO</span>
+            <h2 id="stage-book-title" style="color: var(--accent-gold); margin-top: 5px;">Título do Livro</h2>
+            <div class="timer" id="timer">00:30</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Leia em voz alta com entonação de suspense antes que o tempo acabe!</p>
+
+            <div class="pitch-teleprompter" id="teleprompter-text"></div>
+
+            <div class="actions-bar">
+                <button class="btn" onclick="startTimer()">▶️ Iniciar Cronômetro</button>
+                <button class="btn btn-secondary" onclick="closeStage()">✏️ Voltar e Editar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const premises = [
+            "Uma escola onde os alunos acordam com memórias de outra pessoa",
+            "Um espelho antigo que mostra o que vai acontecer daqui a 10 minutos",
+            "Uma cidade onde ninguém pode falar a verdade depois das 18h",
+            "Um aplicativo misterioso que aparece instalado no celular de apenas 5 jovens",
+            "Uma biblioteca subterrânea cujos livros escrevem o futuro de quem os toca",
+            "Um trem que passa na estação apenas uma vez por ano e nunca volta vazio"
+        ];
+
+        const elements = [
+            "Um relógio parado",
+            "Uma carta sem remetente",
+            "Uma chave enferrujada",
+            "Uma sombra sem dono",
+            "Um código secreto",
+            "Uma mochila esquecida"
+        ];
+
+        const triggers = [
+            "Curiosidade Proibida ('O que ninguém quer que você descubra...')",
+            "Urgência ('O tempo está acabando e só você pode...')",
+            "Identificação ('Poderia acontecer com você amanhã...')",
+            "Desafio ('Você teria coragem de virar a primeira página?')"
+        ];
+
+        let currentElement = "";
+        let timerInterval;
+
+        function drawCards() {
+            const p = premises[Math.floor(Math.random() * premises.length)];
+            const e = elements[Math.floor(Math.random() * elements.length)];
+            const t = triggers[Math.floor(Math.random() * triggers.length)];
+
+            currentElement = e.toLowerCase();
+
+            document.getElementById('premise-text').innerText = p;
+            document.getElementById('element-text').innerText = e;
+            document.getElementById('trigger-text').innerText = t;
+
+            ['card1', 'card2', 'card3'].forEach(id => {
+                document.getElementById(id).classList.add('revealed');
+            });
+
+            document.getElementById('workshop').classList.add('active');
+            analyzePitch();
+        }
+
+        function analyzePitch() {
+            const title = document.getElementById('book-title').value.trim();
+            const hook = document.getElementById('hook-input').value.trim();
+            const conflict = document.getElementById('conflict-input').value.trim();
+            const cta = document.getElementById('cta-input').value.trim();
+            const fullText = (hook + " " + conflict + " " + cta).toLowerCase();
+
+            let score = 0;
+
+            // Critério 1: Título
+            const hasTitle = title.length >= 3;
+            updateCheck('chk-title', hasTitle, "Criou um título misterioso");
+            if (hasTitle) score += 25;
+
+            // Critério 2: Gancho com pergunta ou palavras de impacto
+            const hasHook = hook.includes('?') || hook.toLowerCase().startsWith('e se') || hook.length > 20;
+            updateCheck('chk-hook', hasHook, "Usou uma pergunta ou gancho forte no início");
+            if (hasHook) score += 25;
+
+            // Critério 3: Uso do elemento sorteado (verifica palavra-chave principal)
+            const keyword = currentElement.split(' ').pop(); // pega substantivo principal (ex: relógio, carta, chave)
+            const hasElement = keyword && fullText.includes(keyword);
+            updateCheck('chk-element', hasElement, `Incluiu o elemento sorteado ("${keyword}") na história`);
+            if (hasElement) score += 25;
+
+            // Critério 4: Suspense no final
+            const hasCliffhanger = cta.includes('?') || cta.includes('...') || cta.length > 15;
+            updateCheck('chk-cliffhanger', hasCliffhanger, "Terminou com suspense e chamada persuasiva");
+            if (hasCliffhanger) score += 25;
+
+            document.getElementById('score-label').innerText = score + "%";
+            document.getElementById('progress-fill').style.width = score + "%";
+        }
+
+        function updateCheck(id, passed, text) {
+            const el = document.getElementById(id);
+            if (passed) {
+                el.classList.add('ok');
+                el.innerText = "✅ " + text;
+            } else {
+                el.classList.remove('ok');
+                el.innerText = "⬜ " + text;
+            }
+        }
+
+        function openStage() {
+            const title = document.getElementById('book-title').value.trim() || "Livro Invisível Sem Título";
+            const hook = document.getElementById('hook-input').value.trim();
+            const conflict = document.getElementById('conflict-input').value.trim();
+            const cta = document.getElementById('cta-input').value.trim();
+
+            if (!hook && !conflict && !cta) {
+                alert("Escreva pelo menos uma parte do seu pitch antes de subir ao palco!");
+                return;
+            }
+
+            document.getElementById('stage-book-title').innerText = `📖 "${title}"`;
+            document.getElementById('teleprompter-text').innerHTML = `
+                <p style="margin-bottom:10px; color:#f59e0b;"><strong>[Gancho]</strong> ${hook}</p>
+                <p style="margin-bottom:10px;"><strong>[Conflito]</strong> ${conflict}</p>
+                <p style="color:#38bdf8;"><strong>[Fechamento]</strong> ${cta}</p>
+            `;
+
+            resetTimer();
+            document.getElementById('stage-modal').classList.add('active');
+        }
+
+        function closeStage() {
+            clearInterval(timerInterval);
+            document.getElementById('stage-modal').classList.remove('active');
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerText = "00:30";
+            document.getElementById('timer').style.color = "var(--accent-gold)";
+        }
+
+        function startTimer() {
+            resetTimer();
+            let seconds = 30;
+            timerInterval = setInterval(() => {
+                seconds--;
+                const formatted = seconds < 10 ? `00:0${seconds}` : `00:${seconds}`;
+                document.getElementById('timer').innerText = formatted;
+
+                if (seconds <= 10) {
+                    document.getElementById('timer').style.color = "var(--danger)";
+                }
+
+                if (seconds <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').innerText = "⏰ TEMPO!";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
